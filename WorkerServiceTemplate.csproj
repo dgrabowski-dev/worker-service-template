@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>WorkerServiceTemplate.ProductionReady</PackageId>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Title>Production-ready Worker Service</Title>
     <Authors>Dawid</Authors>
     <Description>dotnet new worker-pro: a background worker with health endpoints, graceful shutdown, retries and dead-lettering, validated settings, Serilog, OpenTelemetry and Docker.</Description>
