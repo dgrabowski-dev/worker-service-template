@@ -23,7 +23,7 @@ jobs:
       - run: dotnet restore Company.Worker.slnx
       - run: dotnet format Company.Worker.slnx --verify-no-changes --no-restore
       - run: dotnet build Company.Worker.slnx --configuration Release --no-restore
-      - run: dotnet test tests/Company.Worker.Tests --configuration Release --no-build
+      - run: dotnet test --project tests/Company.Worker.Tests --configuration Release --no-build
       - name: Container image builds
         run: docker build -t company-worker:ci .
 

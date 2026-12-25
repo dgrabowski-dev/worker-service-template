@@ -23,13 +23,13 @@ jobs:
           test "v$project" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but package version is $project"; exit 1; }
       - name: Template solution tests
         working-directory: templates/worker
-        run: dotnet test Company.Worker.slnx --configuration Release
+        run: dotnet test --solution Company.Worker.slnx --configuration Release
       - run: dotnet pack WorkerServiceTemplate.csproj --output artifacts
       - name: The packed template installs, generates and passes its tests
         run: |
           dotnet new install ./artifacts/*.nupkg
           dotnet new worker-pro -n Acme.Billing.Worker -o generated
-          dotnet test generated --configuration Release
+          dotnet test --solution generated --configuration Release
       # Trusted Publishing: no stored API key. The key below is valid for one hour, so log in just before pushing.
       - name: NuGet login (OIDC to temporary API key)
         uses: NuGet/login@v1
