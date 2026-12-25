@@ -1,3 +1,5 @@
+![Worker Service template icon](https://raw.githubusercontent.com/dgrabowski-dev/worker-service-template/main/icon.png)
+
 # Production-ready Worker Service template
 
 [![CI](https://github.com/dgrabowski-dev/worker-service-template/actions/workflows/ci.yml/badge.svg)](https://github.com/dgrabowski-dev/worker-service-template/actions/workflows/ci.yml)

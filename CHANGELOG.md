@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
+### Added
+
+- A package icon, shown on nuget.org and in the README.
+
 ## [1.0.0] - 2026-12-25
 
 First release.
