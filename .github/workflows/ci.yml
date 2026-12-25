@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  template-solution:
+    # The template content is a normal solution: it must build, pass its tests and be formatted.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: templates/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/worker/global.json
+      - run: dotnet restore Company.Worker.slnx
+      - run: dotnet format Company.Worker.slnx --verify-no-changes --no-restore
+      - run: dotnet build Company.Worker.slnx --configuration Release --no-restore
+      - run: dotnet test tests/Company.Worker.Tests --configuration Release --no-build
+      - name: Container image builds
+        run: docker build -t company-worker:ci .
+
+  generated-projects:
+    # Install the packed template and check that what users get works, for each option.
+    needs: template-solution
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        options: ['', '--docker false', '--concurrency 8']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/worker/global.json
+      - run: dotnet pack WorkerServiceTemplate.csproj -o artifacts
+      - run: dotnet new install ./artifacts/WorkerServiceTemplate.ProductionReady.1.0.0.nupkg
+      - name: Generate
+        run: dotnet new worker-pro -n Acme.Billing.Worker -o generated ${{ matrix.options }}
+      - name: Build and test the generated project
+        working-directory: generated
+        run: |
+          grep -q "namespace Acme.Billing.Worker" src/Acme.Billing.Worker/Program.cs src/Acme.Billing.Worker/WorkerOptions.cs
+          dotnet test --configuration Release
+      - name: Options took effect
+        working-directory: generated
+        run: |
+          case "${{ matrix.options }}" in
+            *"--docker false"*) test ! -e Dockerfile && test ! -e docker-compose.yml ;;
+            *"--concurrency 8"*) grep -q '"MaxConcurrency": 8' src/Acme.Billing.Worker/appsettings.json ;;
+            *) test -e Dockerfile ;;
+          esac

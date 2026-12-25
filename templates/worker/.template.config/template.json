@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Dawid",
+  "classifications": [
+    "Common",
+    "Worker",
+    "Service"
+  ],
+  "identity": "WorkerServiceTemplate.ProductionReady",
+  "name": "Production-ready Worker Service",
+  "description": "A background worker with health endpoints, graceful shutdown, retries and dead-lettering, validated settings, Serilog JSON logs, OpenTelemetry and Docker.",
+  "shortName": "worker-pro",
+  "sourceName": "Company.Worker",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "docker": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include a Dockerfile and docker-compose.yml with an OpenTelemetry dashboard."
+    },
+    "concurrency": {
+      "type": "parameter",
+      "datatype": "integer",
+      "defaultValue": "4",
+      "description": "How many items are processed at once."
+    },
+    "concurrencySetting": {
+      "type": "derived",
+      "valueSource": "concurrency",
+      "valueTransform": "maxConcurrencySetting",
+      "replaces": "\"MaxConcurrency\": 4"
+    }
+  },
+  "forms": {
+    "maxConcurrencySetting": {
+      "identifier": "replace",
+      "pattern": "^(.*)$",
+      "replacement": "\"MaxConcurrency\": $1"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!docker)",
+          "exclude": [
+            "Dockerfile",
+            ".dockerignore",
+            "docker-compose.yml"
+          ]
+        }
+      ],
+      "exclude": [
+        "**/bin/**",
+        "**/obj/**",
+        ".template.config/**",
+        "**/*.user",
+        "**/TestResults/**"
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "Company.Worker.slnx"
+    }
+  ],
+  "postActions": [
+    {
+      "description": "Restore NuGet packages.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
+}

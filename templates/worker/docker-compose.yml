@@ -1,0 +1,19 @@
+# docker compose up --build, then open http://localhost:18888 for traces, metrics and structured logs.
+services:
+  worker:
+    build: .
+    environment:
+      DOTNET_ENVIRONMENT: Development # the demo producer only runs in Development
+      Kestrel__Endpoints__Health__Url: http://*:8080
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://dashboard:18889
+      OTEL_SERVICE_NAME: company-worker
+    ports: ["8080:8080"]
+    # Longer than Host:ShutdownTimeout (30s), so Docker does not SIGKILL while in-flight work drains.
+    stop_grace_period: 40s
+    depends_on: [dashboard]
+
+  dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true" # local use only
+    ports: ["18888:18888"]
