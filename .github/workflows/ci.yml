@@ -40,7 +40,7 @@ jobs:
         with:
           global-json-file: templates/worker/global.json
       - run: dotnet pack WorkerServiceTemplate.csproj -o artifacts
-      - run: dotnet new install ./artifacts/WorkerServiceTemplate.ProductionReady.1.0.0.nupkg
+      - run: dotnet new install ./artifacts/*.nupkg # any version, so bumping it doesn't break CI
       - name: Generate
         run: dotnet new worker-pro -n Acme.Billing.Worker -o generated ${{ matrix.options }}
       - name: Build and test the generated project

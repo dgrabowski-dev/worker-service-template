@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write # create the GitHub release
+  id-token: write # NuGet Trusted Publishing: exchange GitHub's OIDC token for a short-lived API key
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: nuget # protect with required reviewers in the repository settings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/worker/global.json
+      - name: Tag must match the package version
+        run: |
+          project=$(dotnet msbuild WorkerServiceTemplate.csproj -getProperty:Version)
+          test "v$project" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but package version is $project"; exit 1; }
+      - name: Template solution tests
+        working-directory: templates/worker
+        run: dotnet test Company.Worker.slnx --configuration Release
+      - run: dotnet pack WorkerServiceTemplate.csproj --output artifacts
+      - name: The packed template installs, generates and passes its tests
+        run: |
+          dotnet new install ./artifacts/*.nupkg
+          dotnet new worker-pro -n Acme.Billing.Worker -o generated
+          dotnet test generated --configuration Release
+      # Trusted Publishing: no stored API key. The key below is valid for one hour, so log in just before pushing.
+      - name: NuGet login (OIDC to temporary API key)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }} # nuget.org profile name, not the email address
+      - name: Push to NuGet
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: GitHub release with this version's changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk "/^## \\[$version\\]/{found=1; next} /^## \\[/{if(found) exit} found" CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg --title "$GITHUB_REF_NAME" --notes-file notes.md

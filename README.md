@@ -1,6 +1,7 @@
 # Production-ready Worker Service template
 
 [![CI](https://github.com/dgrabowski-dev/worker-service-template/actions/workflows/ci.yml/badge.svg)](https://github.com/dgrabowski-dev/worker-service-template/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/WorkerServiceTemplate.ProductionReady.svg)](https://www.nuget.org/packages/WorkerServiceTemplate.ProductionReady)
 
 `dotnet new worker` gives you a loop that logs "Worker running at…". I made this template to add everything that loop needs before it can run in production, so I don't have to rebuild it for every new worker. Each part has a test in the generated project.
 
