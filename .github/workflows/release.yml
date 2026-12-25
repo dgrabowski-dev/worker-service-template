@@ -29,7 +29,8 @@ jobs:
         run: |
           dotnet new install ./artifacts/*.nupkg
           dotnet new worker-pro -n Acme.Billing.Worker -o generated
-          dotnet test --solution generated --configuration Release
+          # From inside the generated project, so its own global.json (which switches on Microsoft.Testing.Platform) applies.
+          cd generated && dotnet test --configuration Release
       # Trusted Publishing: no stored API key. The key below is valid for one hour, so log in just before pushing.
       - name: NuGet login (OIDC to temporary API key)
         uses: NuGet/login@v1

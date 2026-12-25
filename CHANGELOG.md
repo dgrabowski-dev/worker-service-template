@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-## [1.1.1] - 2026-12-25
+## [1.1.2] - 2026-12-25
+.1.1 was tagged but never published: its release run failed before pushing to NuGet (the generated-project test ran from outside the project, so the new test platform was not switched on). 1.1.2 fixes the release workflow and contains the same template.
 
 ### Changed
 
