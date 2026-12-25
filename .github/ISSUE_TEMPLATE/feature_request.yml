@@ -1,0 +1,16 @@
+name: Feature request
+description: Something every production worker needs that the template is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you keep adding to every worker?
+      description: The problem it solves in production, for example "we need to pause processing without stopping the pod".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How you'd like it to work
+      description: A setting, an option for `dotnet new`, a README recipe, or code in the generated project.

@@ -1,0 +1,43 @@
+name: Bug report
+description: The generated project doesn't build, a test fails, or the worker misbehaves (shutdown, health, retries).
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Security problems go to the
+        [private report](https://github.com/dgrabowski-dev/worker-service-template/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Template version
+      description: "`dotnet new details WorkerServiceTemplate.ProductionReady` shows it."
+      placeholder: "1.1.2"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: The dotnet new command you ran
+      placeholder: "dotnet new worker-pro -n Acme.Billing.Worker --concurrency 8"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Generating or building the project, Graceful shutdown, Health checks, Retries or dead-lettering, Settings validation, Logging or telemetry, Docker, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Logs help a lot; the worker logs every retry, dead-letter and abandon with the item id.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: .NET SDK and where it runs
+      placeholder: ".NET 10.0.100 SDK, Kubernetes 1.31, Amazon SQS"

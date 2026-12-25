@@ -144,6 +144,14 @@ WorkerServiceTemplate.csproj   packs it: dotnet pack -o artifacts
 
 [CHANGELOG.md](https://github.com/dgrabowski-dev/worker-service-template/blob/main/CHANGELOG.md)
 
+## Support
+
+I maintain this in my spare time.
+
+- **Bugs, questions and ideas:** [open an issue](https://github.com/dgrabowski-dev/worker-service-template/issues/new/choose). I usually reply within a week.
+- **Security problems:** report them privately, as [SECURITY.md](https://github.com/dgrabowski-dev/worker-service-template/blob/main/SECURITY.md) explains.
+- **Fixes reach new projects only.** A generated project is your own code from then on, so the [changelog](https://github.com/dgrabowski-dev/worker-service-template/blob/main/CHANGELOG.md) says what to change by hand when a fix matters.
+
 ## Licence
 
 MIT
