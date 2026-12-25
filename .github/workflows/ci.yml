@@ -16,8 +16,8 @@ jobs:
       run:
         working-directory: templates/worker
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: templates/worker/global.json
       - run: dotnet restore Company.Worker.slnx
@@ -35,8 +35,8 @@ jobs:
       matrix:
         options: ['', '--docker false', '--concurrency 8']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: templates/worker/global.json
       - run: dotnet pack WorkerServiceTemplate.csproj -o artifacts
