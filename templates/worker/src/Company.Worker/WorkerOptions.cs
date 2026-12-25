@@ -24,6 +24,12 @@ public sealed class WorkerOptions
 
     /// <summary>The liveness check fails when a processing loop has not reported in for this long.</summary>
     public TimeSpan StuckAfter { get; set; } = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// Optional. How long one attempt at an item may run before its token is cancelled; the attempt then counts as a
+    /// failure and is retried or dead-lettered like one. Unset: no limit. It only stops handlers that honour the token.
+    /// </summary>
+    public TimeSpan? AttemptTimeout { get; set; }
 }
 
 /// <summary>Rules data annotations cannot express. Registered with ValidateOnStart.</summary>
@@ -40,6 +46,12 @@ internal sealed class WorkerOptionsValidator(IOptions<HostOptions> host) : IVali
         if (options.StuckAfter < TimeSpan.FromSeconds(5))
         {
             failures.Add($"Worker:StuckAfter must be at least 5 seconds, not {options.StuckAfter}.");
+        }
+
+        // A legitimate attempt must end before the liveness check would call the loop stuck.
+        if (options.AttemptTimeout is { } timeout && (timeout <= TimeSpan.Zero || timeout >= options.StuckAfter))
+        {
+            failures.Add($"Worker:AttemptTimeout ({timeout}) must be positive and shorter than Worker:StuckAfter ({options.StuckAfter}).");
         }
 
         // Draining must finish before the host gives up waiting, or shutdown cuts in-flight work off uncleanly.

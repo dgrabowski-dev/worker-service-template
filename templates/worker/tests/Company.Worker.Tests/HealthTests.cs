@@ -63,6 +63,7 @@ public sealed class HealthTests
     [InlineData("Worker:RetryBaseDelay", "00:00:00")]
     [InlineData("Worker:DrainTimeout", "00:01:00")] // longer than the host's 30 second shutdown timeout
     [InlineData("Worker:StuckAfter", "00:00:01")]
+    [InlineData("Worker:AttemptTimeout", "00:05:00")] // longer than StuckAfter: a slow but healthy attempt would fail liveness
     public async Task Invalid_settings_stop_the_worker_at_startup(string key, string value)
     {
         var builder = Host.CreateApplicationBuilder();

@@ -83,6 +83,47 @@ public sealed class ProcessorTests
     }
 
     [Fact]
+    public async Task An_attempt_that_runs_past_AttemptTimeout_fails_and_is_retried()
+    {
+        var (processor, source, handler, services) = Create(new WorkerOptions { AttemptTimeout = TimeSpan.FromMilliseconds(100), RetryBaseDelay = TimeSpan.FromMilliseconds(1) });
+        await using var _ = services;
+        handler.Behaviour["a"] = (attempt, token) => attempt == 1 ? Task.Delay(Timeout.InfiniteTimeSpan, token) : Task.CompletedTask;
+
+        await processor.ProcessAsync(new WorkItem("a", "x"), Ct);
+
+        Assert.Equal(2, handler.Attempts["a"]);
+        Assert.Single(source.Completed);
+        Assert.Equal(0, source.Pending); // a timeout is a failed attempt, not a shutdown: nothing was handed back
+    }
+
+    [Fact]
+    public async Task An_item_that_always_times_out_is_dead_lettered_with_the_timeout_as_the_reason()
+    {
+        var (processor, source, handler, services) = Create(new WorkerOptions { MaxAttempts = 2, AttemptTimeout = TimeSpan.FromMilliseconds(50), RetryBaseDelay = TimeSpan.FromMilliseconds(1) });
+        await using var _ = services;
+        handler.Behaviour["a"] = (_, token) => Task.Delay(Timeout.InfiniteTimeSpan, token);
+
+        await processor.ProcessAsync(new WorkItem("a", "x"), Ct);
+
+        Assert.Equal(2, handler.Attempts["a"]);
+        Assert.Contains("Worker:AttemptTimeout", source.DeadLetters.Single().Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Shutdown_during_a_timed_attempt_still_hands_the_item_back()
+    {
+        var (processor, source, handler, services) = Create(new WorkerOptions { AttemptTimeout = TimeSpan.FromSeconds(30), RetryBaseDelay = TimeSpan.FromMilliseconds(1) });
+        await using var _ = services;
+        handler.Behaviour["a"] = (_, token) => Task.Delay(Timeout.InfiniteTimeSpan, token);
+        using var drain = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+        await processor.ProcessAsync(new WorkItem("a", "x"), drain.Token);
+
+        Assert.Equal(1, source.Pending);
+        Assert.Empty(source.DeadLetters);
+    }
+
+    [Fact]
     public async Task Each_attempt_gets_its_own_service_scope()
     {
         var scopes = new List<IServiceProvider>();

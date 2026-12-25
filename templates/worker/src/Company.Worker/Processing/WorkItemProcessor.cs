@@ -96,7 +96,7 @@ internal sealed partial class WorkItemProcessor(
             try
             {
                 await using var services = scopes.CreateAsyncScope(); // a fresh scope per attempt, like a request
-                await services.ServiceProvider.GetRequiredService<IWorkItemHandler>().HandleAsync(item, cancellationToken);
+                await HandleWithinTimeoutAsync(services.ServiceProvider.GetRequiredService<IWorkItemHandler>(), item, cancellationToken);
                 await queue.CompleteAsync(item, CancellationToken.None);
                 telemetry.Processed.Add(1);
                 break;
@@ -136,6 +136,31 @@ internal sealed partial class WorkItemProcessor(
         }
 
         telemetry.Duration.Record(clock.GetElapsedTime(started).TotalSeconds);
+    }
+
+    /// <summary>
+    /// Runs one attempt. With <see cref="WorkerOptions.AttemptTimeout"/> set, the handler's token is also cancelled when
+    /// the attempt runs too long, and that surfaces as a <see cref="TimeoutException"/>: an ordinary failed attempt, not
+    /// the shutdown cancellation that hands the item back to the queue.
+    /// </summary>
+    private async Task HandleWithinTimeoutAsync(IWorkItemHandler handler, WorkItem item, CancellationToken drainToken)
+    {
+        if (settings.AttemptTimeout is not { } timeout)
+        {
+            await handler.HandleAsync(item, drainToken);
+            return;
+        }
+
+        using var limit = new CancellationTokenSource(timeout, clock);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(drainToken, limit.Token);
+        try
+        {
+            await handler.HandleAsync(item, linked.Token);
+        }
+        catch (OperationCanceledException ex) when (limit.IsCancellationRequested && !drainToken.IsCancellationRequested)
+        {
+            throw new TimeoutException($"The attempt took longer than Worker:AttemptTimeout ({timeout}).", ex);
+        }
     }
 
     [LoggerMessage(LogLevel.Information, "Processing with {Concurrency} loops")]

@@ -14,7 +14,7 @@ docker compose up --build                    # with an OpenTelemetry dashboard o
 
 ## Make it yours
 
-1. **Replace the work source.** Implement `IWorkSource` for your broker (SQS, Service Bus, RabbitMQ, a database outbox) and register it in `ServiceRegistration.cs` instead of `InMemoryWorkSource`.
+1. **Replace the work source.** Implement `IWorkSource` for your broker (SQS, Service Bus, RabbitMQ, a database outbox) and register it in `ServiceRegistration.cs` instead of `InMemoryWorkSource`. There is an SQS example, and how to set its visibility timeout, in [the template's README](https://github.com/dgrabowski-dev/worker-service-template#wiring-a-real-broker).
 2. **Replace the handler.** Put your logic in an `IWorkItemHandler`. Throw to fail an attempt (it is retried with backoff); throw `PermanentFailureException` for bad data (dead-lettered at once); honour the `CancellationToken` so shutdown can stop you.
 3. **Delete `DemoProducer`** once real work arrives.
 
@@ -27,6 +27,7 @@ docker compose up --build                    # with an OpenTelemetry dashboard o
 | `Worker:RetryBaseDelay` | 1 s | Doubles each retry |
 | `Worker:DrainTimeout` | 20 s | On shutdown, time for in-flight items to finish before they are handed back |
 | `Worker:StuckAfter` | 2 min | Liveness fails if a loop is silent this long |
+| `Worker:AttemptTimeout` | unset | Optional limit per attempt; a slower attempt fails and is retried. Shorter than `StuckAfter` |
 | `Host:ShutdownTimeout` | 30 s | Must exceed `DrainTimeout`; checked at startup |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | Export traces and metrics when set |
 
