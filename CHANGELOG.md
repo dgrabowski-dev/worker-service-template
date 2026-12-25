@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-25
+
+### Changed
+
+- Generated projects test with xUnit 4 (xunit.v3 4.0.4, xunit.runner.visualstudio 4.0.2, Microsoft.NET.Test.Sdk 18.13.0) on Microsoft.Testing.Platform, switched on in the generated `global.json`. `dotnet test` works as before; to name a project, use `dotnet test --project <path>`.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added
